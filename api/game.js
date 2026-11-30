@@ -149,12 +149,12 @@ const actions = {
     const cur = game.cur && game.rounds?.[game.cur];
     need(!cur || cur.done, 'Er loopt al een mikspel.');
     const mode = String(body.mode);
-    need(MODES[mode], 'Onbekend mikspel.');
+    need(Object.hasOwn(MODES, mode), 'Onbekend mikspel.');
     let who = Object.keys(game.players);
     let of = [1, 3, 5].includes(Number(body.rounds)) ? Number(body.rounds) : 3;
     if (mode === 'duel') {
       const other = String(body.opponent || '');
-      need(game.players[other] && other !== pid, 'Kies een tegenstander voor het duel.');
+      need(Object.hasOwn(game.players, other) && other !== pid, 'Kies een tegenstander voor het duel.');
       who = [pid, other];
     }
     const rid = newId();

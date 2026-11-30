@@ -1,10 +1,48 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "functions": {
-    "api/measure.js": { "maxDuration": 120 },
-    "api/game.js": { "maxDuration": 120 }
+    "api/measure.js": {
+      "maxDuration": 120
+    },
+    "api/game.js": {
+      "maxDuration": 120
+    }
   },
-  "crons": [ { "path": "/api/cleanup", "schedule": "45 4 * * *" } ]
+  "crons": [
+    {
+      "path": "/api/cleanup",
+      "schedule": "45 4 * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), screen-wake-lock=(self), microphone=(), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://peilglas-default-rtdb.europe-west1.firebasedatabase.app; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+        }
+      ]
+    }
+  ]
 }
