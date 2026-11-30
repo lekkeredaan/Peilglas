@@ -105,9 +105,6 @@ function newRound(mode, n, of, who, by) {
 
 const actions = {
   // ── Avond starten en meedoen ──
-  // Klopt de toegangscode? (alleen controleren, er wordt niets aangemaakt)
-  async checkCode(body, client) { return checkAccess(body.access, client); },
-
   async create(body, client) {
     need(validToken(body.token), 'Sessie ongeldig. Herlaad de pagina.');
     const name = cleanName(body.name);
@@ -310,7 +307,7 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Alleen POST' });
   let body = req.body;
   try { if (typeof body === 'string') body = JSON.parse(body || '{}'); } catch (e) { body = null; }
-  const fn = body && actions[body.action];
+  const fn = body && Object.hasOwn(actions, body.action) && actions[body.action];
   if (!fn) return res.status(400).json({ ok: false, error: 'Onbekende actie' });
   try {
     const out = await fn(body, clientInfo(req));

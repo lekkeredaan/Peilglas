@@ -23,7 +23,9 @@ function cleanImage(value) {
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Alleen POST' });
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  let body = req.body;
+  try { if (typeof body === 'string') body = JSON.parse(body || '{}'); } catch (e) { body = null; }
+  if (!body || typeof body !== 'object') return res.status(400).json({ ok: false, error: 'Ongeldig verzoek' });
   const before = cleanImage(body.before), after = cleanImage(body.after);
   if (!before || !after) return res.status(400).json({ ok: false, error: 'Er zijn twee foto\'s nodig (voor en na).' });
   if (!hasAI() && process.env.PG_FAKE !== '1') return res.status(503).json({ ok: false, error: 'De AI-sleutel is nog niet ingesteld op de server.' });
