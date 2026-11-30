@@ -33,6 +33,7 @@ class Oops extends Error { constructor(msg, status = 400) { super(msg); this.sta
 const need = (cond, msg, status) => { if (!cond) throw new Oops(msg, status); };
 const cleanName = s => String(s ?? '').replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 const cleanCode = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+const SAFE_ID = /^[A-Za-z0-9]{1,40}$/;
 const validToken = t => typeof t === 'string' && /^[a-f0-9]{32,64}$/.test(t);
 const today = () => new Date().toISOString().slice(0, 10);
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -60,6 +61,8 @@ async function load(body) {
   const game = await db.get(`games/${code}`);
   need(game, 'Deze avond bestaat niet (meer).', 404);
   need(game.players?.[pid], 'Je doet niet mee aan deze avond.', 403);
+  // Ids uit de database komen in database-paden terecht (games/<code>/rounds/<id>): alleen letters en cijfers.
+  if (game.cur != null && !SAFE_ID.test(String(game.cur))) game.cur = null;
   return { code, pid, game, isHost: game.hostPid === pid };
 }
 
@@ -279,11 +282,11 @@ const actions = {
   async drinkFix(body) { // de AI zat ernaast: soort aanpassen of het glas weghalen
     const { code, pid, game } = await load(body);
     const id = String(body.id || '');
-    const d = game.drinks?.[id];
+    const d = SAFE_ID.test(id) && game.drinks?.[id];
     need(d && d.pid === pid, 'Dat drankje is niet van jou.');
     if (body.remove) {
       await db.del(`games/${code}/drinks/${id}`);
-      if (d.photo) await db.del(`photos/${code}/${d.photo}`);
+      if (d.photo && SAFE_ID.test(String(d.photo))) await db.del(`photos/${code}/${d.photo}`);
       return {};
     }
     need(ai.DRINKS.includes(body.kind), 'Onbekend soort drankje.');
